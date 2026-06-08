@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inspirations</title>
+
+  <!-- ============================================================
+       FONTS
+       - "Cormorant Garamond" : a refined, editorial serif for the
+         gallery title and image quotes — gives a luxury editorial feel.
+       - "Jost"               : a clean geometric sans-serif for UI
+         labels, categories, and navigation — keeps things crisp.
+  ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES (Design Tokens)
+       All colours, spacing, and transitions are centralised here
+       so that the theme can be adjusted in one place.
+    ============================================================ */
+    :root {
+      --bg-deep:       #0d0d0d;   /* near-black page background        */
+      --bg-card:       #141414;   /* slightly lighter card background   */
+      --bg-overlay:    rgba(0, 0, 0, 0.72); /* lightbox backdrop tint  */
+      --gold:          #c9a96e;   /* warm antique-gold accent           */
+      --gold-light:    #e8d5a8;   /* lighter gold for hover states      */
+      --cream:         #f5f0e8;   /* off-white text                     */
+      --muted:         #888076;   /* muted warm grey for secondary text */
+      --border:        rgba(201, 169, 110, 0.18); /* subtle gold border */
+      --border-hover:  rgba(201, 169, 110, 0.55); /* stronger on hover  */
+      --transition:    0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --radius:        4px;       /* minimal border-radius for elegance */
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      /* Subtle grain texture layered over the background for depth */
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    /* ============================================================
+       PAGE HEADER — Gallery title + subtitle
+    ============================================================ */
+    .site-header {
+      text-align: center;
+      padding: 80px 24px 40px;
+      position: relative;
+    }
+
+    /* Thin decorative horizontal rule above the title */
+    .site-header::before {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 32px;
+      opacity: 0.7;
+    }
+
+    .gallery-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 6rem); /* fluid type — big on desktop, readable on mobile */
+      font-weight: 300;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cream);
+      /* Subtle gold shimmer on the text via a gradient */
+      background: linear-gradient(135deg, var(--cream) 0%, var(--gold-light) 50%, var(--cream) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .gallery-subtitle {
+      margin-top: 18px;
+      font-size: 0.78rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Thin decorative rule below the subtitle */
+    .header-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 36px auto 0;
+      max-width: 320px;
+    }
+
+    .header-rule span {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .header-rule i {
+      font-style: normal;
+      color: var(--gold);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+    }
+
+    /* ============================================================
+       CATEGORY FILTER BAR
+       Allows filtering by nature, flora, fauna, sky, landscape.
+    ============================================================ */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 48px 24px 16px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 9px 22px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    /* Active and hovered filter button styling */
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201, 169, 110, 0.06);
+    }
+
+    /* ============================================================
+       MASONRY GALLERY GRID
+       CSS columns give a natural masonry-style layout without JS.
+       Responsive breakpoints reduce column count on smaller screens.
+    ============================================================ */
+    .gallery-grid {
+      column-count: 4;          /* 4 columns on large desktops         */
+      column-gap: 14px;
+      padding: 32px 24px 64px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* 3 columns on tablets and medium screens */
+    @media (max-width: 1200px) { .gallery-grid { column-count: 3; } }
+    /* 2 columns on large phones and small tablets */
+    @media (max-width: 768px)  { .gallery-grid { column-count: 2; column-gap: 10px; padding: 20px 14px 48px; } }
+    /* 1 column on very small phones */
+    @media (max-width: 420px)  { .gallery-grid { column-count: 1; } }
+
+    /* ============================================================
+       GALLERY CARD — each image tile
+    ============================================================ */
+    .gallery-item {
+      break-inside: avoid;       /* prevent cards splitting across columns */
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      /* Entry animation — items fade & slide up when the page loads */
+      opacity: 0;
+      transform: translateY(24px);
+      animation: cardReveal 0.6s ease forwards;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    /* Stagger each card's entry animation using inline style (set via JS) */
+    .gallery-item:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-hover);
+    }
+
+    /* The actual <img> tag — fills the card and zooms on hover */
+    .gallery-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  filter var(--transition);
+      filter: brightness(0.92) saturate(0.88); /* slightly desaturated by default */
+    }
+
+    /* Slight zoom + colour pop on hover */
+    .gallery-item:hover img {
+      transform: scale(1.045);
+      filter: brightness(1) saturate(1.05);
+    }
+
+    /* ============================================================
+       CARD OVERLAY — quote revealed on hover
+    ============================================================ */
+    .card-overlay {
+      position: absolute;
+      inset: 0;                  /* covers the entire card */
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.82) 0%,
+        rgba(0, 0, 0, 0.28) 55%,
+        transparent 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 18px 18px;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    /* Show overlay text on hover */
+    .gallery-item:hover .card-overlay {
+      opacity: 1;
+    }
+
+    /* The inspirational quote inside the overlay */
+    .card-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+
+    /* Small gold line above the quote for decoration */
+    .card-quote::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--gold);
+      margin-bottom: 10px;
+      opacity: 0.8;
+    }
+
+    /* Category badge in the top-right corner of each card */
+    .card-category {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(201, 169, 110, 0.35);
+      padding: 4px 10px;
+      border-radius: 2px;
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .gallery-item:hover .card-category {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       CARD REVEAL KEYFRAME
+    ============================================================ */
+    @keyframes cardReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ============================================================
+       LIGHTBOX — full-screen image viewer
+    ============================================================ */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;         /* invisible & non-interactive when closed */
+      transition: opacity 0.38s ease;
+      /* Subtle animated gradient backdrop */
+      background: radial-gradient(ellipse at center, #1a1410 0%, #000 100%);
+    }
+
+    /* When JS adds .open class the lightbox becomes visible */
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Inner container that holds the image + caption */
+    .lightbox-inner {
+      position: relative;
+      max-width: 90vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* The large lightbox image */
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: var(--radius);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+      /* Scale-up entry animation triggered by JS class */
+      transform: scale(0.95);
+      transition: transform 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .lightbox.open .lightbox-img {
+      transform: scale(1);
+    }
+
+    /* Caption area beneath the lightbox image */
+    .lightbox-caption {
+      margin-top: 22px;
+      text-align: center;
+      max-width: 560px;
+      padding: 0 16px;
+    }
+
+    .lightbox-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.65;
+    }
+
+    /* Small gold line above the lightbox quote */
+    .lightbox-quote::before {
+      content: '';
+      display: block;
+      width: 36px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 14px;
+    }
+
+    /* Image counter e.g. "4 / 20" */
+    .lightbox-counter {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       LIGHTBOX NAVIGATION BUTTONS (prev / next)
+    ============================================================ */
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(201, 169, 110, 0.08);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 1.4rem;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      backdrop-filter: blur(6px);
+    }
+
+    .lb-nav:hover {
+      background: rgba(201, 169, 110, 0.18);
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(201, 169, 110, 0.2);
+    }
+
+    .lb-prev { left: clamp(12px, 3vw, 40px); }  /* left arrow */
+    .lb-next { right: clamp(12px, 3vw, 40px); } /* right arrow */
+
+    /* Close button in the top-right corner */
+    .lb-close {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 1.1rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .lb-close:hover {
+      background: rgba(201, 169, 110, 0.12);
+      border-color: var(--gold);
+    }
+
+    /* ============================================================
+       IMAGE COUNT / RESULTS LABEL
+    ============================================================ */
+    .results-label {
+      text-align: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 12px;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      margin: 0 24px;
+      padding: 36px 0 48px;
+      text-align: center;
+    }
+
+    .footer-text {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    /* Gold dot separator between footer lines */
+    .footer-dot {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      margin: 0 10px;
+      vertical-align: middle;
+      opacity: 0.6;
+    }
+
+    /* ============================================================
+       SCROLL-TO-TOP BUTTON
+    ============================================================ */
+    .scroll-top {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 44px;
+      height: 44px;
+      background: rgba(201, 169, 110, 0.1);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all var(--transition);
+      z-index: 500;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .scroll-top:hover {
+      background: rgba(201, 169, 110, 0.22);
+      border-color: var(--gold);
+    }
+
+    /* ============================================================
+       HIDDEN UTILITY — used by filter JS to hide non-matching cards
+    ============================================================ */
+    .gallery-item.hidden {
+      display: none;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       PAGE HEADER
+  ============================================================ -->
+  <header class="site-header">
+    <h1 class="gallery-title">Inspirations</h1>
+    <p class="gallery-subtitle">A curated photo collection of nature's poetry</p>
+    <!-- Decorative divider with a diamond glyph in the centre -->
+    <div class="header-rule">
+      <span></span>
+      <i>◆</i>
+      <span></span>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       CATEGORY FILTER BAR
+       Each button carries a data-filter attribute that JS reads
+       to show / hide cards whose data-category matches.
+       "All" shows every card regardless of category.
+  ============================================================ -->
+  <nav class="filter-bar" aria-label="Filter by category">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="flora">Flora</button>
+    <button class="filter-btn" data-filter="fauna">Fauna</button>
+    <button class="filter-btn" data-filter="landscape">Landscape</button>
+    <button class="filter-btn" data-filter="sky">Sky &amp; Light</button>
+  </nav>
+
+  <!-- Dynamic results count updated by JS -->
+  <p class="results-label" id="resultsLabel">20 Photographs</p>
+
+  <!-- ============================================================
+       GALLERY GRID
+       Each .gallery-item holds:
+         • an <img> with a src that you can paste the Unsplash URL into
+         • a .card-overlay with the quote and category badge
+         • data attributes used by the lightbox and filter logic
+  ============================================================ -->
+  <main class="gallery-grid" id="galleryGrid" aria-label="Photo gallery">
+
+    <!--
+      HOW TO ADD YOUR IMAGE URLs:
+      Replace the empty src="" on each <img> tag below with
+      the direct Unsplash image URL (the "Download" or "Copy link" URL).
+      The Unsplash page links you provided are already mapped below
+      in the correct order — just paste the raw image address.
+    -->
+
+    <!-- IMAGE 1 — Butterfly on Sunflower
+         Unsplash page: https://unsplash.com/photos/a-close-up-of-a-butterfly-on-a-sunflower-2KnxCoLdd9E
+    -->
+    <article class="gallery-item" data-category="fauna" data-index="0"
+             data-quote="Even the smallest wings carry the heaviest wonders." aria-label="Butterfly on a sunflower">
+      <img src="https://images.unsplash.com/photo-1631138699325-be523d0099de?q=80&w=1471&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A close-up of a butterfly resting on a sunflower" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Fauna</span>
+        <p class="card-quote">Even the smallest wings carry the heaviest wonders.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 2 — Purple and Yellow Daylilies
+         Unsplash page: https://unsplash.com/photos/purple-and-yellow-daylilies-blooming-in-a-garden-zUGyTCB2M34
+    -->
+    <article class="gallery-item" data-category="flora" data-index="1"
+             data-quote="Bloom where you are planted, and colour the world around you." aria-label="Purple and yellow daylilies">
+      <img src="https://images.unsplash.com/photo-1759971801320-e73eeccc8493?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Purple and yellow daylilies blooming in a garden" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Flora</span>
+        <p class="card-quote">Bloom where you are planted, and colour the world around you.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 3 — Half Moon Through Palm Leaves
+         Unsplash page: https://unsplash.com/photos/a-half-moon-seen-through-the-leaves-of-a-palm-tree-MD85a4Hzk_w
+    -->
+    <article class="gallery-item" data-category="sky" data-index="2"
+             data-quote="Even in the dark, the moon finds a way to shine through." aria-label="Half moon seen through palm leaves">
+      <img src="https://images.unsplash.com/photo-1701303640952-033a5dc1abbf?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A half moon seen through the leaves of a palm tree" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Sky &amp; Light</span>
+        <p class="card-quote">Even in the dark, the moon finds a way to shine through.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 4 — Colourful Flowers in a Garden
+         Unsplash page: https://unsplash.com/photos/colorful-flowers-bloom-beautifully-in-a-garden-YP5bCUm7i08
+    -->
+    <article class="gallery-item" data-category="flora" data-index="3"
+             data-quote="Life is more beautiful when you let it bloom in full colour." aria-label="Colourful flowers in a garden">
+      <img src="https://images.unsplash.com/photo-1602239456186-2159b141552d?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Colorful flowers blooming beautifully in a garden" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Flora</span>
+        <p class="card-quote">Life is more beautiful when you let it bloom in full colour.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 5 — Dog Running Through a Field
+         Unsplash page: https://unsplash.com/photos/a-dog-running-through-a-field-of-grass-rK0loIbMLbs
+    -->
+    <article class="gallery-item" data-category="fauna" data-index="4"
+             data-quote="Joy is not a destination — it is what happens when you run freely." aria-label="Dog running through a field of grass">
+      <img src="https://images.unsplash.com/photo-1711284873947-f7c80bf88caf?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A dog running through a field of grass" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Fauna</span>
+        <p class="card-quote">Joy is not a destination — it is what happens when you run freely.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 6 — Aerial Photography of Flowers
+         Unsplash page: https://unsplash.com/photos/aerial-photography-of-flowers-at-daytime-TRhGEGdw-YY
+    -->
+    <article class="gallery-item" data-category="landscape" data-index="5"
+             data-quote="A change of perspective reveals the beauty that was always beneath you." aria-label="Aerial view of flowers">
+      <img src="https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Aerial photography of flowers at daytime" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Landscape</span>
+        <p class="card-quote">A change of perspective reveals the beauty that was always beneath you.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 7 — Lone Tree in Yellow Flower Field
+         Unsplash page: https://unsplash.com/photos/a-lone-tree-in-a-field-of-yellow-flowers-IYp9SByCt0c
+    -->
+    <article class="gallery-item" data-category="landscape" data-index="6"
+             data-quote="Standing alone does not mean you are not surrounded by beauty." aria-label="A lone tree in a field of yellow flowers">
+      <img src="https://images.unsplash.com/photo-1713045497140-40d86d177067?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A lone tree in a field of yellow flowers" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Landscape</span>
+        <p class="card-quote">Standing alone does not mean you are not surrounded by beauty.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 8 — Autumn Forest with Lake
+         Unsplash page: https://unsplash.com/photos/autumn-forest-with-colorful-trees-and-a-calm-lake-sRpyk5iSo2k
+    -->
+    <article class="gallery-item" data-category="landscape" data-index="7"
+             data-quote="Change is not the end — sometimes it is the most gorgeous chapter." aria-label="Autumn forest with a calm lake">
+      <img src="https://images.unsplash.com/photo-1559667327-c876e130b697?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Autumn forest with colorful trees and a calm lake" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Landscape</span>
+        <p class="card-quote">Change is not the end — sometimes it is the most gorgeous chapter.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 9 — Misty Forest Path
+         Unsplash page: https://unsplash.com/photos/misty-forest-path-with-tall-trees-and-fallen-leaves-ZpHoWQYlN8A
+    -->
+    <article class="gallery-item" data-category="landscape" data-index="8"
+             data-quote="The most meaningful paths are often the ones shrouded in mystery." aria-label="Misty forest path with tall trees">
+      <img src="https://images.unsplash.com/photo-1446714276218-bd84d334af98?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Misty forest path with tall trees and fallen leaves" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Landscape</span>
+        <p class="card-quote">The most meaningful paths are often the ones shrouded in mystery.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 10 — Yellow Daffodils in Bloom
+         Unsplash page: https://unsplash.com/photos/yellow-daffodils-in-bloom-during-daytime-pvjAXegKr_w
+    -->
+    <article class="gallery-item" data-category="flora" data-index="9"
+             data-quote="After every long winter, the earth remembers how to smile again." aria-label="Yellow daffodils in bloom">
+      <img src="https://images.unsplash.com/photo-1580551844010-58a0a669be6e?q=80&w=1469&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Yellow daffodils in bloom during daytime" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Flora</span>
+        <p class="card-quote">After every long winter, the earth remembers how to smile again.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 11 — Branch with Pink Flowers
+         Unsplash page: https://unsplash.com/photos/a-branch-with-pink-flowers-and-green-leaves-a7xsuQIXf3U
+    -->
+    <article class="gallery-item" data-category="flora" data-index="10"
+             data-quote="Delicate things endure; softness is its own quiet strength." aria-label="A branch with pink flowers and green leaves">
+      <img src="https://images.unsplash.com/photo-1711289397191-56af0ad2c8b7?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A branch with pink flowers and green leaves" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Flora</span>
+        <p class="card-quote">Delicate things endure; softness is its own quiet strength.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 12 — Premium Nature Scene (Unsplash Plus)
+         Direct URL: https://plus.unsplash.com/premium_photo-1751294868696-476a8417ceda?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D
+         NOTE: This link already IS a direct image URL — paste it into src="" as-is.
+    -->
+    <article class="gallery-item" data-category="landscape" data-index="11"
+             data-quote="Nature does not hurry, yet everything is accomplished." aria-label="Premium nature landscape">
+      <img src="https://images.unsplash.com/photo-1590421107021-0f7bfa12354c?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A serene premium nature landscape" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Landscape</span>
+        <p class="card-quote">Nature does not hurry, yet everything is accomplished.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 13 — Pink Flower Blossoms with Green Leaves
+         Unsplash page: https://unsplash.com/photos/pink-flower-blossoms-among-the-lush-green-leaves-CDH3xLQJbpU
+    -->
+    <article class="gallery-item" data-category="flora" data-index="12"
+             data-quote="Tenderness and vitality can grow together — they always have." aria-label="Pink flower blossoms among green leaves">
+      <img src="https://images.unsplash.com/photo-1707030949072-285c12e5f88b?q=80&w=1475&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Pink flower blossoms among the lush green leaves" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Flora</span>
+        <p class="card-quote">Tenderness and vitality can grow together — they always have.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 14 — Orange Flowers Against Blue Sky
+         Unsplash page: https://unsplash.com/photos/orange-flowers-against-a-bright-blue-sky-oXOFri72N8k
+    -->
+    <article class="gallery-item" data-category="sky" data-index="13"
+             data-quote="Look upward — there is always more sky than clouds." aria-label="Orange flowers against a bright blue sky">
+      <img src="https://images.unsplash.com/photo-1463947628408-f8581a2f4aca?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Orange flowers against a bright blue sky" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Sky &amp; Light</span>
+        <p class="card-quote">Look upward — there is always more sky than clouds.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 15 — Close-up Tree Branch with Pink Flowers
+         Unsplash page: https://unsplash.com/photos/a-close-up-of-a-tree-branch-with-pink-flowers-uXiUPkmrbh8
+    -->
+    <article class="gallery-item" data-category="flora" data-index="14"
+             data-quote="The smallest blossoms hold the promise of an entire season." aria-label="Close-up of a tree branch with pink flowers">
+      <img src="https://images.unsplash.com/photo-1746950364322-19b6c52af67e?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A close-up of a tree branch with pink flowers" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Flora</span>
+        <p class="card-quote">The smallest blossoms hold the promise of an entire season.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 16 — Red and Yellow Flower Under Blue Sky
+         Unsplash page: https://unsplash.com/photos/red-and-yellow-flower-under-blue-sky-during-daytime-va3DETRRxQ8
+    -->
+    <article class="gallery-item" data-category="sky" data-index="15"
+             data-quote="Contrast is what makes things vivid — in flowers and in life." aria-label="Red and yellow flower under a blue sky">
+      <img src="https://images.unsplash.com/photo-1763817726601-54372d0f1ccd?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Red and yellow flower under blue sky during daytime" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Sky &amp; Light</span>
+        <p class="card-quote">Contrast is what makes things vivid — in flowers and in life.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 17 — Close-up of Yellow Flowers
+         Unsplash page: https://unsplash.com/photos/a-close-up-of-a-bunch-of-yellow-flowers-OgjZXMPYYp0
+    -->
+    <article class="gallery-item" data-category="flora" data-index="16"
+             data-quote="Happiness is not rare — it grows in clusters if you look closely." aria-label="Close-up of a bunch of yellow flowers">
+      <img src="https://images.unsplash.com/photo-1626040888045-fce5420d79c7?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="A close-up of a bunch of yellow flowers" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Flora</span>
+        <p class="card-quote">Happiness is not rare — it grows in clusters if you look closely.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 18 — Reclining Yellow Labrador Retriever
+         Unsplash page: https://unsplash.com/photos/reclining-adult-yellow-labrador-retriever-Q6mPgrzcsVY
+    -->
+    <article class="gallery-item" data-category="fauna" data-index="17"
+             data-quote="Rest is not laziness — it is wisdom in its most patient form." aria-label="A reclining yellow Labrador Retriever">
+      <img src="https://images.unsplash.com/photo-1506868544459-9bb3a18fbc94?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Reclining adult yellow Labrador Retriever" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Fauna</span>
+        <p class="card-quote">Rest is not laziness — it is wisdom in its most patient form.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 19 — Green Palm Tree Under Blue Sky
+         Unsplash page: https://unsplash.com/photos/green-palm-tree-under-blue-sky-during-daytime-5Jq0HgxCXD8
+    -->
+    <article class="gallery-item" data-category="sky" data-index="18"
+             data-quote="Reach toward light with every fibre of your being." aria-label="Green palm tree under a blue sky">
+      <img src="https://images.unsplash.com/photo-1584439440160-c1222b69d958?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Green palm tree under blue sky during daytime" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Sky &amp; Light</span>
+        <p class="card-quote">Reach toward light with every fibre of your being.</p>
+      </div>
+    </article>
+
+    <!-- IMAGE 20 — Brown Bird Perched on Yellow Flower
+         Unsplash page: https://unsplash.com/photos/brown-bird-perched-on-yellow-flower-during-daytime-MgZB87Q55cI
+    -->
+    <article class="gallery-item" data-category="fauna" data-index="19"
+             data-quote="Every resting place is also a vantage point — choose yours with intention." aria-label="Brown bird perched on a yellow flower">
+      <img src="https://images.unsplash.com/photo-1586769293866-1224a676a536?q=80&w=1456&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Brown bird perched on yellow flower during daytime" loading="lazy" />
+      <div class="card-overlay">
+        <span class="card-category">Fauna</span>
+        <p class="card-quote">Every resting place is also a vantage point — choose yours with intention.</p>
+      </div>
+    </article>
+
+  </main><!-- /.gallery-grid -->
+
+  <!-- ============================================================
+       LIGHTBOX COMPONENT
+       Opened and closed by JavaScript below.
+       The .lb-prev / .lb-next arrows cycle through visible images.
+  ============================================================ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox">
+    <!-- Close button (×) -->
+    <button class="lb-close" id="lbClose" aria-label="Close lightbox">&#x2715;</button>
+    <!-- Previous image arrow -->
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous image">&#8592;</button>
+    <!-- Next image arrow -->
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next image">&#8594;</button>
+
+    <!-- Central content: enlarged image + quote + counter -->
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lbImg" src="" alt="" />
+      <div class="lightbox-caption">
+        <p class="lightbox-quote" id="lbQuote"></p>
+        <p class="lightbox-counter" id="lbCounter"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCROLL-TO-TOP BUTTON
+  ============================================================ -->
+  <button class="scroll-top" id="scrollTopBtn" aria-label="Scroll to top">&#8593;</button>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="site-footer">
+    <p class="footer-text">
+      Inspirations
+      <span class="footer-dot"></span>
+      Nature Photography Collection
+    </p>
+    <p class="footer-text" style="margin-top: 10px;">
+      Archived by Kalyani Khalane
+    </p>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+       Handles:
+         1. Staggered card entry animation timing
+         2. Category filter logic
+         3. Lightbox open / close / prev / next / keyboard navigation
+         4. Scroll-to-top button visibility
+  ============================================================ -->
+  <script>
+    /* -----------------------------------------------------------
+       1. STAGGERED CARD ENTRY ANIMATION
+       Each card gets an animation-delay proportional to its index
+       so they cascade gracefully onto the page rather than all
+       appearing at once.
+    ----------------------------------------------------------- */
+    const items = document.querySelectorAll('.gallery-item');
+
+    items.forEach((item, i) => {
+      // Delay each card by 60ms × its position (first = 0ms, last = 1140ms)
+      item.style.animationDelay = `${i * 60}ms`;
+    });
+
+    /* -----------------------------------------------------------
+       2. CATEGORY FILTER
+       When a filter button is clicked, cards whose data-category
+       does NOT match are hidden; matching cards are shown.
+       The results label is also updated to reflect the count.
+    ----------------------------------------------------------- */
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const resultsLabel = document.getElementById('resultsLabel');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter; // e.g. "flora", "fauna", "all"
+
+        // Toggle active state on buttons
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        let visibleCount = 0;
+
+        items.forEach(item => {
+          const cat = item.dataset.category;
+          if (filter === 'all' || cat === filter) {
+            item.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+
+        // Update the count label (e.g. "12 Photographs")
+        resultsLabel.textContent = `${visibleCount} Photograph${visibleCount !== 1 ? 's' : ''}`;
+      });
+    });
+
+    /* -----------------------------------------------------------
+       3. LIGHTBOX
+       Maintains an array of currently visible items so that
+       prev/next navigation only cycles through filtered results.
+    ----------------------------------------------------------- */
+    const lightbox  = document.getElementById('lightbox');
+    const lbImg     = document.getElementById('lbImg');
+    const lbQuote   = document.getElementById('lbQuote');
+    const lbCounter = document.getElementById('lbCounter');
+    const lbClose   = document.getElementById('lbClose');
+    const lbPrev    = document.getElementById('lbPrev');
+    const lbNext    = document.getElementById('lbNext');
+
+    let currentIndex = 0; // index within the visible items array
+
+    /* Returns an array of all gallery items that are currently visible */
+    function getVisibleItems() {
+      return Array.from(items).filter(item => !item.classList.contains('hidden'));
+    }
+
+    /* Opens the lightbox and shows the image at visibleIndex */
+    function openLightbox(visibleIndex) {
+      const visible = getVisibleItems();
+      if (!visible.length) return;
+
+      currentIndex = visibleIndex;
+      const item  = visible[currentIndex];
+      const img   = item.querySelector('img');
+
+      lbImg.src   = img.src;
+      lbImg.alt   = img.alt;
+      lbQuote.textContent = item.dataset.quote;
+      lbCounter.textContent = `${currentIndex + 1} / ${visible.length}`;
+
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden'; // prevent background scroll
+    }
+
+    /* Closes the lightbox */
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    /* Advances to the next visible image (wraps around) */
+    function nextImage() {
+      const visible = getVisibleItems();
+      currentIndex  = (currentIndex + 1) % visible.length;
+      openLightbox(currentIndex);
+    }
+
+    /* Goes back to the previous visible image (wraps around) */
+    function prevImage() {
+      const visible = getVisibleItems();
+      currentIndex  = (currentIndex - 1 + visible.length) % visible.length;
+      openLightbox(currentIndex);
+    }
+
+    /* Clicking any gallery card opens the lightbox */
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        const visible = getVisibleItems();
+        const idx = visible.indexOf(item);
+        if (idx !== -1) openLightbox(idx);
+      });
+    });
+
+    /* Navigation button listeners */
+    lbClose.addEventListener('click', closeLightbox);
+    lbNext.addEventListener('click', nextImage);
+    lbPrev.addEventListener('click', prevImage);
+
+    /* Clicking the dark backdrop (outside the image) closes the lightbox */
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    /* Keyboard navigation:
+       Escape → close | ArrowRight → next | ArrowLeft → prev  */
+    document.addEventListener('keydown', e => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape')      closeLightbox();
+      if (e.key === 'ArrowRight')  nextImage();
+      if (e.key === 'ArrowLeft')   prevImage();
+    });
+
+    /* -----------------------------------------------------------
+       4. SCROLL-TO-TOP BUTTON
+       Appears once the user has scrolled down 400px, and smoothly
+       returns to the top of the page on click.
+    ----------------------------------------------------------- */
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        scrollTopBtn.classList.add('visible');
+      } else {
+        scrollTopBtn.classList.remove('visible');
+      }
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html> 
